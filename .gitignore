@@ -39,3 +39,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local database + uploaded media
+/prisma/*.db
+/prisma/*.db-journal
+/uploads/**
+!/uploads/.gitkeep
+/prisma/sandbox.db
+/uploads-sandbox/
+/prisma/dev.db.backup-*
