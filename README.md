@@ -146,14 +146,25 @@ Preview is the default so an older caller that posts a file cannot write by acci
 
 ### The food chain
 
-On every animal page, energy runs left to right: plants feed herbivores, herbivores feed
-predators. **Every card opens the next step** — click what a lion eats, then click the
-elephant to see what *it* eats, and the chain grows. That is the point: a reader walks
-grass → zebra → lion themselves rather than being shown one fixed picture.
+`/food-chain` starts where a real chain starts: at a plant. Pick **Grasses**, **Diatoms** or
+**Legumes**, then open a card to ask what eats it, and keep going. Grass → Plains Zebra →
+African Lion is two clicks, and the column above a lion says so explicitly — nothing in the
+dex preys on it, because it sits at the top.
 
-Each step is looked up live from GloBI, so the chain can pass through animals that are not
-in the catalogue at all. Green cards are plants. Answers are cached for an hour and the
-process caps itself at 40 lookups a minute.
+The ordering is what makes it readable. GloBI records grass as food for 128 different taxa,
+and sorted by evidence the top of that list is thrips, leafhoppers and chloropid flies — all
+real, none of them anything a student can picture. So **anything with a catalogue entry is
+promoted to the top of every column and opens its own profile**, and the rest collapse into a
+"not in the dex" group underneath. Ties break on dex number, which floats a hand-curated
+zebra above a bulk-imported orbweaver.
+
+The same expansion works on every animal page, where energy runs left to right: plants feed
+herbivores, herbivores feed predators, and every card opens the next step in either
+direction.
+
+Each step is looked up live from GloBI, so a chain can pass through animals that are not in
+the catalogue at all. Green cards are plants. Answers are cached for an hour and the process
+caps itself at 40 lookups a minute.
 
 `/food-web` keeps the bipartite overview and the trophic ladder of the whole dex.
 
@@ -267,11 +278,14 @@ the same credit travels with the image to the home feature, dex cards and saved 
 4. Press **View 3D** — WebGL starts only now. Rotate it, then close it.
 5. Scroll to the **Food web** — predators left, prey right, arrows following the energy.
    Hover a link to trace it.
-6. Open **Food web** in the header: the trophic ladder of the whole dex. Click Snow Leopard,
+6. Open **Food chain** in the header: start at **Grasses**, open **Plains Zebra**, then open
+   **African Lion** — grass to apex predator in two clicks, every card a live GloBI lookup,
+   every catalogue animal a link into its profile.
+7. Open **Food web** in the header: the trophic ladder of the whole dex. Click Snow Leopard,
    then follow Grey Wolf from its web — the breadcrumb records the walk.
-7. Press **Save** → sign in as the student → you land back on the same animal. Save it.
-8. **Dashboard → Collection** — the whole collection, with a Remove on each card.
-9. Press **Back to results** — the filtered dex returns exactly as you left it.
+8. Press **Save** → sign in as the student → you land back on the same animal. Save it.
+9. **Dashboard → Collection** — the whole collection, with a Remove on each card.
+10. Press **Back to results** — the filtered dex returns exactly as you left it.
 
 **Curator (90s)**
 
