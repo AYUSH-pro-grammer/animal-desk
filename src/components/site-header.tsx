@@ -11,6 +11,7 @@ const NAV = [
   { href: "/map", label: "Map" },
   { href: "/food-chain", label: "Food chain" },
   { href: "/food-web", label: "Food web" },
+  { href: "/videos", label: "Lessons" },
   { href: "/habitats", label: "Habitats" },
   { href: "/mentors", label: "Mentors" },
 ];
