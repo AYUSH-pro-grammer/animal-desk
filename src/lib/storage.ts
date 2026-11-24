@@ -25,7 +25,7 @@ function safeExt(filename: string, allowed: readonly string[]) {
 }
 
 export async function put(
-  folder: "models" | "images" | "species",
+  folder: "models" | "images" | "species" | "videos",
   file: File,
   allowed: readonly string[],
   maxBytes: number,
@@ -48,7 +48,7 @@ export async function put(
 
 /** Stores raw bytes we fetched ourselves (e.g. a chosen Commons photo). */
 export async function putBytes(
-  folder: "models" | "images" | "species",
+  folder: "models" | "images" | "species" | "videos",
   bytes: Buffer,
   ext: string,
   maxBytes: number,
@@ -66,6 +66,9 @@ export async function putBytes(
 }
 
 export const CONTENT_TYPES: Record<string, string> = {
+  mp4: "video/mp4",
+  webm: "video/webm",
+  mov: "video/quicktime",
   glb: "model/gltf-binary",
   gltf: "model/gltf+json",
   png: "image/png",
