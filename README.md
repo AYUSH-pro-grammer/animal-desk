@@ -103,7 +103,33 @@ Folded behind **Show demo accounts** on the sign-in page.
 | School (pending approval) | `head@riverside.edu` | `school1234` |
 | Teacher | `teacher@greenwood.edu` | `teacher1234` |
 | Student | `student@greenwood.edu` | `student1234` |
-| Mentor | `mentor@fieldbio.org` | `mentor1234` |
+| Mentor | `ayush@virtualzoo.org` | `mentor1234` |
+| Mentor | `samarat@virtualzoo.org` | `mentor1234` |
+
+## Lessons
+
+`/videos` is the lesson library: short videos recorded by mentors, with likes and comments
+underneath. A mentor, teacher or admin uploads from **Dashboard → Upload a lesson**; the
+browser reads the duration and grabs a thumbnail from the file itself, so nothing has to run
+ffmpeg on the server. Anyone signed in can like a lesson and ask a question; a like pressed
+twice is removed, and both actions are optimistic — the count moves immediately and rolls
+back if the request fails.
+
+Uploads from a mentor, teacher or admin publish straight away, because those accounts were
+vetted when they were created. Anything else lands unpublished and is visible only to its
+author and a curator.
+
+Video files are served through `/api/files` like every other upload, with **HTTP Range
+support** — without a 206 response a browser has to download the whole file before it can
+seek, and Safari refuses to play at all.
+
+**The two lessons in the catalogue now are placeholders**: a 3:30 test-pattern clip generated
+with ffmpeg, standing in until the real recordings exist. Replace one by uploading from the
+same mentor account — `scripts/seed-mentors.ts` will never overwrite a real upload.
+
+```bash
+npx tsx scripts/seed-mentors.ts   # re-create the mentor accounts, idempotent
+```
 
 ## Adding data — the two paths
 
@@ -283,9 +309,10 @@ the same credit travels with the image to the home feature, dex cards and saved 
    every catalogue animal a link into its profile.
 7. Open **Food web** in the header: the trophic ladder of the whole dex. Click Snow Leopard,
    then follow Grey Wolf from its web — the breadcrumb records the walk.
-8. Press **Save** → sign in as the student → you land back on the same animal. Save it.
-9. **Dashboard → Collection** — the whole collection, with a Remove on each card.
-10. Press **Back to results** — the filtered dex returns exactly as you left it.
+8. Open **Lessons** → play one → leave a like and a comment as the student.
+9. Press **Save** → sign in as the student → you land back on the same animal. Save it.
+10. **Dashboard → Collection** — the whole collection, with a Remove on each card.
+11. Press **Back to results** — the filtered dex returns exactly as you left it.
 
 **Curator (90s)**
 

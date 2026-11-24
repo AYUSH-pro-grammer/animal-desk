@@ -7,7 +7,8 @@ const DEMO: [string, string, string][] = [
   ["School", "principal@greenwood.edu", "school1234"],
   ["Teacher", "teacher@greenwood.edu", "teacher1234"],
   ["Student", "student@greenwood.edu", "student1234"],
-  ["Mentor", "mentor@fieldbio.org", "mentor1234"],
+  ["Mentor", "ayush@virtualzoo.org", "mentor1234"],
+  ["Mentor", "samarat@virtualzoo.org", "mentor1234"],
 ];
 
 /** Folded away so the sign-in page stays simple, but one click from the demo. */
