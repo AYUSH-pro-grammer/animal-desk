@@ -298,10 +298,11 @@ the same credit travels with the image to the home feature, dex cards and saved 
 **Student (90s)**
 
 1. Home — the featured animal is a real record with its photograph and credit.
-2. **Browse habitats** → open **Wetland** → the dex opens filtered to that habitat.
-3. Open **Axolotl** — photograph first, then the credit, the field notes, measurements with
-   units, and dex ratings labelled as scores rather than measurements.
-4. Press **View 3D** — WebGL starts only now. Rotate it, then close it.
+2. **Browse habitats** → open **Savanna** → the dex opens filtered to that habitat.
+3. Open **African Lion** — photograph first, then the credit, the field notes, measurements
+   with units, and dex ratings labelled as scores rather than measurements.
+4. Press **View 3D** — WebGL starts only now. Rotate it, then close it. (African Lion is the
+   animal with an approved model; the rest show the upload prompt instead.)
 5. Scroll to the **Food web** — predators left, prey right, arrows following the energy.
    Hover a link to trace it.
 6. Open **Food chain** in the header: start at **Grasses**, open **Plains Zebra**, then open
