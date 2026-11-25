@@ -43,12 +43,15 @@ export function VideoActions({
   initialLiked,
   initialComments,
   signedIn,
+  canModerate = false,
 }: {
   slug: string;
   initialLikes: number;
   initialLiked: boolean;
   initialComments: VideoComment[];
   signedIn: boolean;
+  /** a curator, or the mentor whose lesson this is */
+  canModerate?: boolean;
 }) {
   const [likes, setLikes] = useState(initialLikes);
   const [liked, setLiked] = useState(initialLiked);
@@ -96,6 +99,23 @@ export function VideoActions({
     }
     setComments([(await res.json()) as VideoComment, ...comments]);
     setDraft("");
+  }
+
+  /** Hiding is reversible, but not from here — the curator screen restores. */
+  async function hide(id: string) {
+    const before = comments;
+    setComments(comments.filter((c) => c.id !== id));
+    setError(null);
+
+    const res = await fetch(`/api/videos/comments/${id}/hide`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ hidden: true }),
+    });
+    if (!res.ok) {
+      setComments(before);
+      setError("Could not hide that comment.");
+    }
   }
 
   return (
@@ -169,12 +189,23 @@ export function VideoActions({
               {initials(c.user.name)}
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-sm">
-                <span className="font-semibold text-ink">{c.user.name}</span>
-                <span className="text-muted">
-                  {" "}
-                  · {ROLE_LABEL[c.user.role as Role] ?? c.user.role} · {when(c.createdAt)}
+              <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
+                <span>
+                  <span className="font-semibold text-ink">{c.user.name}</span>
+                  <span className="text-muted">
+                    {" "}
+                    · {ROLE_LABEL[c.user.role as Role] ?? c.user.role} · {when(c.createdAt)}
+                  </span>
                 </span>
+                {canModerate && (
+                  <button
+                    type="button"
+                    onClick={() => hide(c.id)}
+                    className="text-xs font-semibold text-muted hover:text-error"
+                  >
+                    Hide
+                  </button>
+                )}
               </p>
               <p className="mt-1 whitespace-pre-wrap text-base leading-[1.6] text-body">
                 {c.body}
