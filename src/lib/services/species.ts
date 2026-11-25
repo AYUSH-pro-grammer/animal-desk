@@ -132,16 +132,46 @@ export async function dexStats() {
 }
 
 /** The featured animal on the home page: a published entry, photo preferred. */
+/**
+ * The animal on the home page.
+ *
+ * Ordering by `updatedAt` put whichever record the last import touched in the
+ * hero — which, after a photo backfill, was an oyster with no description.
+ * A hero needs a written entry and a photograph, so it is chosen from the
+ * hand-curated animals that have both, rotating by the day so the page is not
+ * identical every morning but is stable while someone is demoing it.
+ */
 export async function featuredSpecies() {
-  const withPhoto = await db.species.findFirst({
-    where: { ...PUBLISHED_ONLY, NOT: { heroMediaId: null } },
-    orderBy: { updatedAt: "desc" },
-    include: { habitat: true, heroMedia: HERO_MEDIA_INCLUDE },
+  const include = { habitat: true, heroMedia: HERO_MEDIA_INCLUDE };
+
+  const curated = await db.species.findMany({
+    where: {
+      ...PUBLISHED_ONLY,
+      NOT: [{ heroMediaId: null }, { description: null }, { description: "" }],
+    },
+    orderBy: { dexNumber: "asc" },
+    take: 24,
+    include,
   });
-  if (withPhoto) return withPhoto;
-  return db.species.findFirst({
-    where: PUBLISHED_ONLY,
-    orderBy: { statRarity: "desc" },
-    include: { habitat: true, heroMedia: HERO_MEDIA_INCLUDE },
-  });
+
+  if (curated.length > 0) {
+    const dayOfYear = Math.floor(
+      (Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86_400_000,
+    );
+    return curated[dayOfYear % curated.length];
+  }
+
+  // nothing written up yet: fall back to any photographed animal, then to any
+  return (
+    (await db.species.findFirst({
+      where: { ...PUBLISHED_ONLY, NOT: { heroMediaId: null } },
+      orderBy: { dexNumber: "asc" },
+      include,
+    })) ??
+    (await db.species.findFirst({
+      where: PUBLISHED_ONLY,
+      orderBy: { statRarity: "desc" },
+      include,
+    }))
+  );
 }
