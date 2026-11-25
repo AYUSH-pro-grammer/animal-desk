@@ -35,15 +35,29 @@ export function DexCard({
   action?: React.ReactNode;
 }) {
   const image = resolveSpeciesImage(s);
+  const accent = s.accentColor ?? "#9ea5b4";
 
   return (
     <div className="flex flex-col">
       <Link
         href={href ?? `/dex/${s.slug}`}
-        className="card card-interactive group block rise"
-        style={{ animationDelay: `${Math.min(index, 16) * 22}ms` }}
+        className="card card-interactive group relative block rise"
+        style={
+          {
+            animationDelay: `${Math.min(index, 16) * 22}ms`,
+            "--accent": accent,
+          } as React.CSSProperties
+        }
       >
-        <div className="preview relative aspect-square">
+        {/* the species colour, so a grid of 24 cards is not 24 identical greys */}
+        <span
+          className="absolute inset-x-0 top-0 z-10 h-0.5 origin-left scale-x-0 rounded-t-[12px] bg-[var(--accent)] transition-transform duration-300 group-hover:scale-x-100"
+          aria-hidden
+        />
+        <div
+          className="preview relative aspect-square"
+          style={{ background: `linear-gradient(160deg, ${accent}14, ${accent}05 55%, transparent)` }}
+        >
           <SpeciesPhoto
             src={image.src}
             fallbackSrc={image.fallbackSrc}

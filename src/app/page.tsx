@@ -26,7 +26,16 @@ export default async function Home() {
 
   return (
     <>
-      <section className="border-b border-line">
+      <section className="relative overflow-hidden border-b border-line">
+        {/* a soft wash so the page does not open on flat white */}
+        <div
+          className="pointer-events-none absolute inset-0 -z-10"
+          style={{
+            background:
+              "radial-gradient(900px 420px at 12% -10%, var(--color-brand-light) 0%, transparent 62%), radial-gradient(700px 380px at 92% 0%, #ede9fe 0%, transparent 60%)",
+          }}
+          aria-hidden
+        />
         <div className="mx-auto grid max-w-[1400px] items-center gap-10 px-6 pb-14 pt-14 lg:grid-cols-[1.05fr_1fr]">
           <div>
             <p className="label">A classroom field guide</p>
