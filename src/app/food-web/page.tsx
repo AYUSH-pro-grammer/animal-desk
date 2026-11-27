@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { catalogueWeb, webCoverage } from "@/lib/services/foodweb";
-import { WebMap } from "@/components/web-map";
+import { WebCanvas } from "@/components/web-canvas";
 import { TypeBadge } from "@/components/dex-bits";
 
 export const metadata = {
@@ -63,10 +63,11 @@ export default async function FoodWebHub() {
           Most of what an animal eats is not in this catalogue — a lion eats dozens of species
           we hold no entry for. These are the links where{" "}
           <em className="not-italic font-semibold text-ink">both ends</em> are animals you can
-          open, stacked by how far up the chain each one sits.
+          open. Drag to pan, scroll to zoom, hover for a photograph, and click through to any
+          animal&rsquo;s own web.
         </p>
         <div className="mt-5">
-          <WebMap animals={animals} edges={edges} />
+          <WebCanvas animals={animals} edges={edges} />
         </div>
       </section>
 
