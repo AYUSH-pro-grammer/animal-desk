@@ -163,6 +163,8 @@ export type WebAnimal = {
   accentColor: string | null;
   primaryType: string;
   dexNumber: number;
+  /** hero photograph, shown when a node is hovered on the graph */
+  photoUrl: string | null;
   /** 0 = nothing in the dex eats it, higher = closer to the top */
   tier: number;
   eatsCount: number;
@@ -183,10 +185,18 @@ export async function catalogueWeb(): Promise<CatalogueWeb> {
     where: { NOT: { relatedSpeciesId: null }, species: PUBLISHED_ONLY },
     include: {
       species: {
-        select: { slug: true, commonName: true, scientificName: true, accentColor: true, primaryType: true, dexNumber: true },
+        select: {
+          slug: true, commonName: true, scientificName: true, accentColor: true,
+          primaryType: true, dexNumber: true, heroImageUrl: true,
+          heroMedia: { select: { url: true } },
+        },
       },
       relatedSpecies: {
-        select: { slug: true, commonName: true, scientificName: true, accentColor: true, primaryType: true, dexNumber: true, published: true },
+        select: {
+          slug: true, commonName: true, scientificName: true, accentColor: true,
+          primaryType: true, dexNumber: true, published: true, heroImageUrl: true,
+          heroMedia: { select: { url: true } },
+        },
       },
     },
   });
@@ -223,6 +233,7 @@ export async function catalogueWeb(): Promise<CatalogueWeb> {
         accentColor: n.accentColor,
         primaryType: n.primaryType,
         dexNumber: n.dexNumber,
+        photoUrl: n.heroMedia?.url ?? n.heroImageUrl ?? null,
       });
     }
   }
