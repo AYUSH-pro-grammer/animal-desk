@@ -26,11 +26,21 @@ export const UPLOAD_ROOT = process.env.UPLOADS_DIR
 export type StoredFile = { url: string; relPath: string; size: number };
 
 /**
- * The token's variable name depends on the prefix the store was created
- * with — BLOB_READ_WRITE_TOKEN, BLOB_03_READ_WRITE_TOKEN and so on — so take
- * whichever one is set rather than making the name a thing to get wrong.
+ * Which blob store to write to.
+ *
+ * The token's variable name depends on the prefix the store was created with
+ * — BLOB_READ_WRITE_TOKEN, BLOB_03_READ_WRITE_TOKEN and so on. A project with
+ * more than one store has several of them, and picking whichever came first
+ * is how uploads ended up aimed at a store with private access, which rejects
+ * a public upload outright.
+ *
+ * So BLOB_TOKEN_VAR names the variable to use. It holds a variable name, not
+ * a credential, and falls back to scanning when it is unset.
  */
 function blobToken() {
+  const named = process.env.BLOB_TOKEN_VAR;
+  if (named && process.env[named]) return process.env[named]!;
+
   const key = Object.keys(process.env).find(
     (k) => k.endsWith("_READ_WRITE_TOKEN") && process.env[k],
   );
