@@ -1,14 +1,23 @@
-// Virtual Zoo — MVP schema
-// Postgres-ready: no SQLite-only types, no native enums (string + const union),
-// no scalar lists. Switch `provider` to "postgresql" + DATABASE_URL for Supabase.
+// Virtual Zoo — deployment schema (Postgres)
+//
+// Identical to the SQLite schema on `main` apart from the datasource: no
+// native enums, no scalar lists, every timestamp UTC, so the models port
+// across unchanged. Prisma Postgres hands out both a direct and a pooled
+// URL; serverless needs the pooled one or it runs the role out of
+// connections, while migrations need the direct one.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  // runtime goes through the pooler: every serverless instance opens its own
+  // connection, and Prisma Postgres caps them low enough that a page with a
+  // few queries exhausts the role within minutes
+  url       = env("DATABASE_URL_POOLED")
+  // migrations cannot run through a pooler, so they take the direct URL
+  directUrl = env("DATABASE_URL")
 }
 
 /// ADMIN | SCHOOL | TEACHER | STUDENT | MENTOR  (see src/lib/roles.ts)

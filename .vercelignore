@@ -1,0 +1,19 @@
+# the CLI uploads the working directory, and a local .env has no business
+# travelling to a build server — the project's own environment variables are
+# configured in Vercel
+.env
+.env.*
+!.env.example
+
+# 248 MB of media that lives in Blob once deployed
+uploads
+uploads-sandbox
+
+# local databases and their backups
+prisma/*.db
+prisma/*.db-journal
+prisma/*.db.backup-*
+prisma/export.json
+
+.vercel
+.claude
