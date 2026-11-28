@@ -41,6 +41,10 @@ model User {
   videos        Video[]
   videoLikes    VideoLike[]
   videoComments VideoComment[]
+
+  conversationsA Conversation[] @relation("ConversationLow")
+  conversationsB Conversation[] @relation("ConversationHigh")
+  messagesSent   Message[]
   auditLogs  AuditLog[]      @relation("ActorLogs")
   speciesAdded Species[]     @relation("SpeciesAuthor")
 
@@ -189,6 +193,7 @@ model Species {
   favorites Favorite[]
   sightings Sighting[]
   videos    Video[]
+  messageTags Message[]
 
   /// food-web links hanging off this animal
   trophicLinks   TrophicLink[] @relation("TrophicOwner")
@@ -415,4 +420,50 @@ model VideoComment {
 
   @@index([videoId, hidden, createdAt])
   @@index([userId])
+}
+
+
+/// A direct thread between two people — a student and a mentor, usually.
+///
+/// The pair is stored with the lower user id first so the unique constraint
+/// catches a duplicate whichever way round the conversation is opened.
+model Conversation {
+  id String @id @default(cuid())
+
+  lowId String
+  low   User   @relation("ConversationLow", fields: [lowId], references: [id], onDelete: Cascade)
+  highId String
+  high   User  @relation("ConversationHigh", fields: [highId], references: [id], onDelete: Cascade)
+
+  createdAt     DateTime @default(now())
+  /// kept denormalised so the inbox sorts without touching every message
+  lastMessageAt DateTime @default(now())
+
+  messages Message[]
+
+  @@unique([lowId, highId])
+  @@index([lastMessageAt])
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  senderId String
+  sender   User   @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  /// a message may be an image alone, so this is optional
+  body     String?
+  imageUrl String?
+
+  /// the animal being asked about, rendered as a chip that opens its entry
+  speciesId String?
+  species   Species? @relation(fields: [speciesId], references: [id], onDelete: SetNull)
+
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([conversationId, createdAt])
+  @@index([senderId])
 }
