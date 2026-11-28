@@ -4,6 +4,7 @@ import "./globals.css";
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentUser } from "@/lib/current-user";
+import { ChatDock } from "@/components/chat-dock";
 
 const sans = Inter({ variable: "--font-ui-sans", subsets: ["latin"], display: "swap" });
 
@@ -72,6 +73,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             </p>
           </div>
         </footer>
+        {/* messaging is for signed-in people only, so it never renders otherwise */}
+        {session && <ChatDock />}
       </body>
     </html>
   );
