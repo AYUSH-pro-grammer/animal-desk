@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "prisma generate && prisma migrate deploy && next build",
     "start": "next start",
     "lint": "eslint",
     "seed": "tsx prisma/seed.ts",
@@ -15,7 +15,8 @@
     "import:animals": "tsx scripts/bulk-import.ts",
     "images:backfill": "tsx scripts/backfill-images.ts",
     "traits:enrich": "tsx scripts/enrich-traits.ts",
-    "images:shrink": "tsx scripts/shrink-images.ts"
+    "images:shrink": "tsx scripts/shrink-images.ts",
+    "postinstall": "prisma generate"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
