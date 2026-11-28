@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getVideo, recordView, formatDuration } from "@/lib/services/videos";
 import { getCurrentUser } from "@/lib/current-user";
 import { VideoActions } from "@/components/video-actions";
+import { PosterSwap } from "@/components/poster-swap";
 import { ROLE_LABEL, type Role } from "@/lib/constants";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
@@ -82,11 +83,14 @@ export default async function WatchPage({ params }: { params: Promise<{ slug: st
             {video.author.mentorProfile?.headline && ` · ${video.author.mentorProfile.headline}`}
           </p>
         </div>
-        {video.species && (
-          <Link href={`/dex/${video.species.slug}`} className="btn btn-ghost btn-sm">
-            Open {video.species.commonName}
-          </Link>
-        )}
+        <div className="flex flex-col items-end gap-1">
+          {video.species && (
+            <Link href={`/dex/${video.species.slug}`} className="btn btn-ghost btn-sm">
+              Open {video.species.commonName}
+            </Link>
+          )}
+          {mayPreview && <PosterSwap slug={video.slug} />}
+        </div>
       </div>
 
       {video.description && (
