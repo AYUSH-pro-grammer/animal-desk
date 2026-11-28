@@ -50,6 +50,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                     <>
                       <li><Link href="/dashboard" className="text-body hover:text-brand-dark">Dashboard</Link></li>
                       <li><Link href="/dashboard/collection" className="text-body hover:text-brand-dark">Saved collection</Link></li>
+                      <li><Link href="/messages" className="text-body hover:text-brand-dark">Messages</Link></li>
                     </>
                   ) : (
                     <>
