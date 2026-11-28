@@ -48,3 +48,9 @@ next-env.d.ts
 /prisma/sandbox.db
 /uploads-sandbox/
 /prisma/dev.db.backup-*
+
+# data dump for the Postgres migration — contains emails and password hashes
+/prisma/export.json
+
+# vercel
+/.vercel
