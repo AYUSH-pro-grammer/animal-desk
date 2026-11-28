@@ -72,14 +72,15 @@ export default async function Home() {
           </div>
 
           {featured && image ? (
-            <Link href={`/dex/${featured.slug}`} className="card card-interactive block shadow-card">
+            <Link href={`/dex/${featured.slug}`} className="card card-interactive group block shadow-card">
               <div className="preview aspect-[4/3]">
                 <SpeciesPhoto
                   src={image.src}
                   fallbackSrc={image.fallbackSrc}
                   alt={image.alt}
                   isPhoto={image.isPhoto}
-                  className="h-full w-full object-contain"
+                  fit="cover"
+                  className="h-full w-full transition-transform duration-500 group-hover:scale-[1.04]"
                 />
               </div>
               <div className="p-5">

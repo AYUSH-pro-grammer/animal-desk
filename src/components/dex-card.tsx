@@ -63,7 +63,8 @@ export function DexCard({
             fallbackSrc={image.fallbackSrc}
             alt={image.alt}
             isPhoto={image.isPhoto}
-            className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.04]"
+            fit="cover"
+            className="h-full w-full transition-transform duration-500 group-hover:scale-[1.04]"
           />
           {s._count && s._count.models > 0 && (
             <span className="badge badge--model absolute left-2.5 top-2.5 shadow-card">
