@@ -54,8 +54,10 @@ export function DexCard({
           className="absolute inset-x-0 top-0 z-10 h-0.5 origin-left scale-x-0 rounded-t-[12px] bg-[var(--accent)] transition-transform duration-300 group-hover:scale-x-100"
           aria-hidden
         />
+        {/* 4:3, not a square: wildlife photographs are overwhelmingly 3:2
+            landscape, and a square frame cropped a third of each one away */}
         <div
-          className="preview relative aspect-square"
+          className="preview relative aspect-[4/3]"
           style={{ background: `linear-gradient(160deg, ${accent}14, ${accent}05 55%, transparent)` }}
         >
           <SpeciesPhoto
