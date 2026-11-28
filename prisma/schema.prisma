@@ -38,6 +38,9 @@ model User {
   media      SpeciesMedia[]
   favorites  Favorite[]
   sightings  Sighting[]
+  videos        Video[]
+  videoLikes    VideoLike[]
+  videoComments VideoComment[]
   auditLogs  AuditLog[]      @relation("ActorLogs")
   speciesAdded Species[]     @relation("SpeciesAuthor")
 
@@ -185,6 +188,7 @@ model Species {
   models    Model3D[]
   favorites Favorite[]
   sightings Sighting[]
+  videos    Video[]
 
   /// food-web links hanging off this animal
   trophicLinks   TrophicLink[] @relation("TrophicOwner")
@@ -341,4 +345,74 @@ model Sighting {
   @@index([speciesId, status])
   @@index([userId])
   @@index([status])
+}
+
+
+/// A lesson video. Uploaded by a mentor, teacher or admin, watched by anyone.
+model Video {
+  id          String  @id @default(cuid())
+  slug        String  @unique
+  title       String
+  /// what the video teaches, shown under the player
+  description String?
+  /// free text, e.g. "Amphibian decline" — groups the library
+  topic       String?
+
+  authorId String
+  author   User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  /// optional: the animal this lesson is about
+  speciesId String?
+  species   Species? @relation(fields: [speciesId], references: [id], onDelete: SetNull)
+
+  /// served through /api/files, same as every other upload
+  fileUrl     String
+  posterUrl   String?
+  durationSec Int?
+  sizeBytes   Int?
+
+  /// a mentor's own upload goes live at once; anyone else needs approval
+  published Boolean @default(false)
+  views     Int     @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  likes    VideoLike[]
+  comments VideoComment[]
+
+  @@index([published, createdAt])
+  @@index([authorId])
+  @@index([speciesId])
+}
+
+model VideoLike {
+  id      String @id @default(cuid())
+  videoId String
+  video   Video  @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  userId  String
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  /// one like per person per video; pressing again removes the row
+  @@unique([videoId, userId])
+  @@index([userId])
+}
+
+model VideoComment {
+  id      String @id @default(cuid())
+  videoId String
+  video   Video  @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  userId  String
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  body String
+  /// a curator can hide a comment without deleting the record
+  hidden Boolean @default(false)
+
+  createdAt DateTime @default(now())
+
+  @@index([videoId, hidden, createdAt])
+  @@index([userId])
 }

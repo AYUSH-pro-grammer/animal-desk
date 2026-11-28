@@ -67,6 +67,8 @@ export const MODEL_FORMATS = ["glb", "gltf"] as const;
 export const MAX_MODEL_BYTES = 25 * 1024 * 1024; // 25 MB
 export const IMAGE_FORMATS = ["png", "jpg", "jpeg", "webp", "avif"] as const;
 export const MAX_IMAGE_BYTES = 8 * 1024 * 1024; // 8 MB
+export const VIDEO_FORMATS = ["mp4", "webm", "mov"] as const;
+export const MAX_VIDEO_BYTES = 400 * 1024 * 1024; // 400 MB — a 10-minute 1080p lesson
 
 export const SESSION_COOKIE = "vz_session";
 export const SESSION_MAX_AGE = 60 * 60 * 24 * 7; // 7 days
