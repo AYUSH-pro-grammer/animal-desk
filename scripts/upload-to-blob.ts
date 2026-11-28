@@ -20,6 +20,19 @@ import path from "node:path";
 const db = new PrismaClient();
 const dry = process.argv.includes("--dry");
 
+/**
+ * The token's name depends on the prefix chosen when the store was created:
+ * the first store is BLOB_READ_WRITE_TOKEN, a second one might be
+ * BLOB_02_READ_WRITE_TOKEN. Accept whichever is set rather than making the
+ * name a thing to get wrong.
+ */
+function blobToken() {
+  const key = Object.keys(process.env).find(
+    (k) => k.endsWith("_READ_WRITE_TOKEN") && process.env[k],
+  );
+  return key ? { name: key, value: process.env[key]! } : null;
+}
+
 const UPLOAD_ROOT = process.env.UPLOADS_DIR
   ? path.resolve(process.env.UPLOADS_DIR)
   : path.join(process.cwd(), "uploads");
@@ -68,6 +81,7 @@ async function toBlob(url: string): Promise<string | null> {
     contentType: TYPES[ext] ?? "application/octet-stream",
     addRandomSuffix: false,
     allowOverwrite: true,
+    token: token!.value,
   });
 
   uploaded++;
@@ -76,18 +90,23 @@ async function toBlob(url: string): Promise<string | null> {
   return blobUrl;
 }
 
+let token: { name: string; value: string } | null = null;
+
 async function main() {
-  if (!dry && !process.env.BLOB_READ_WRITE_TOKEN) {
+  token = blobToken();
+
+  if (!dry && !token) {
     console.error(
-      "BLOB_READ_WRITE_TOKEN is not set.\n\n" +
-        "  1. Create a Blob store in the Vercel dashboard (Storage → Blob)\n" +
-        "  2. Connect it to this project\n" +
-        "  3. vercel env pull .env.local\n" +
-        "  4. re-run with the token in the environment\n",
+      "No blob read-write token found in the environment.\n\n" +
+        "  1. Create a Blob store in Vercel with access set to PUBLIC\n" +
+        "  2. Connect it to this project, with the read-write token ticked\n" +
+        "  3. vercel blob signed-token --operation put --json\n" +
+        "  4. put it in .env.deploy as <PREFIX>_READ_WRITE_TOKEN=...\n",
     );
     process.exit(1);
   }
 
+  if (token) console.log(`using ${token.name}`);
   console.log(dry ? "dry run — nothing is uploaded\n" : "uploading…\n");
 
   const media = await db.speciesMedia.findMany({ select: { id: true, url: true } });
