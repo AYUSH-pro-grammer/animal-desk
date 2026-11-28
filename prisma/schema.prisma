@@ -2,17 +2,16 @@
 //
 // Identical to the SQLite schema on `main` apart from the datasource: no
 // native enums, no scalar lists, every timestamp UTC, so the models port
-// across unchanged. `directUrl` is for migrations, which cannot run through
-// a connection pooler.
+// across unchanged. Prisma Postgres hands out a single DATABASE_URL that
+// serves both queries and migrations, so there is no separate directUrl.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 /// ADMIN | SCHOOL | TEACHER | STUDENT | MENTOR  (see src/lib/roles.ts)
