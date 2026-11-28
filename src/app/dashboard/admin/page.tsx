@@ -110,7 +110,8 @@ export default async function AdminPage() {
           ))}
           {recent.length === 0 && <li className="text-xs text-muted">Nothing logged yet.</li>}
         </ul>
-        <Link href="/dashboard/admin/import" className="btn btn-ghost w-full mt-5">Bulk CSV import</Link>
+        <Link href="/dashboard/admin/comments" className="btn btn-ghost w-full mt-5">Lesson comments</Link>
+        <Link href="/dashboard/admin/import" className="btn btn-ghost w-full mt-2">Bulk CSV import</Link>
       </aside>
     </div>
   );

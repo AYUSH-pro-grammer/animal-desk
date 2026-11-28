@@ -102,6 +102,7 @@ export default async function WatchPage({ params }: { params: Promise<{ slug: st
           initialLiked={video.likedByViewer}
           initialComments={video.comments}
           signedIn={Boolean(session)}
+          canModerate={Boolean(mayPreview)}
         />
       </div>
     </div>

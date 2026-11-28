@@ -211,3 +211,66 @@ export function formatDuration(seconds: number | null) {
   const pad = (n: number) => String(n).padStart(2, "0");
   return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
 }
+
+/* ------------------------------------------------------------------
+   Comment moderation.
+   ------------------------------------------------------------------ */
+
+/**
+ * A comment is hidden, never deleted: the row stays so a pattern of abuse
+ * from one account is still visible to a curator afterwards, and so a
+ * mistaken hide can be undone.
+ *
+ * A curator may moderate anything. A mentor may moderate their own lesson,
+ * because they are the one reading the questions underneath it.
+ */
+export async function setCommentHidden(
+  actor: { id: string; role: string },
+  commentId: string,
+  hidden: boolean,
+) {
+  const comment = await db.videoComment.findUnique({
+    where: { id: commentId },
+    select: {
+      id: true,
+      hidden: true,
+      video: { select: { slug: true, authorId: true } },
+      user: { select: { name: true } },
+    },
+  });
+  if (!comment) throw new HttpError(404, "That comment no longer exists.");
+
+  const mayModerate = actor.role === "ADMIN" || comment.video.authorId === actor.id;
+  if (!mayModerate) {
+    throw new HttpError(403, "Only a curator or the mentor who posted the lesson can do that.");
+  }
+  if (comment.hidden === hidden) return { hidden };
+
+  await db.videoComment.update({ where: { id: commentId }, data: { hidden } });
+  await db.auditLog.create({
+    data: {
+      actorId: actor.id,
+      action: hidden ? "VIDEO_COMMENT_HIDDEN" : "VIDEO_COMMENT_RESTORED",
+      entity: "VideoComment",
+      entityId: commentId,
+      detail: `${comment.user.name} on /videos/${comment.video.slug}`,
+    },
+  });
+  return { hidden };
+}
+
+/** Every comment, newest first, for the curator's moderation screen. */
+export async function commentsForModeration(limit = 200) {
+  return db.videoComment.findMany({
+    orderBy: { createdAt: "desc" },
+    take: limit,
+    select: {
+      id: true,
+      body: true,
+      hidden: true,
+      createdAt: true,
+      user: { select: { name: true, email: true, role: true } },
+      video: { select: { slug: true, title: true, authorId: true } },
+    },
+  });
+}
