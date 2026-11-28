@@ -1,0 +1,344 @@
+// Virtual Zoo — MVP schema
+// Postgres-ready: no SQLite-only types, no native enums (string + const union),
+// no scalar lists. Switch `provider` to "postgresql" + DATABASE_URL for Supabase.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+/// ADMIN | SCHOOL | TEACHER | STUDENT | MENTOR  (see src/lib/roles.ts)
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  /// null for an account that only signs in with Google
+  passwordHash String?
+  name         String
+  role         String
+  active       Boolean  @default(true)
+  avatarUrl    String?
+  /// set when the account has been linked to a Google sign-in
+  googleId     String?  @unique
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // teachers belong to the school that created them; school accounts own a School row
+  schoolId String?
+  school   School? @relation("SchoolMembers", fields: [schoolId], references: [id])
+
+  ownedSchool       School?            @relation("SchoolOwner")
+  mentorApplication MentorApplication?
+  mentorProfile     MentorProfile?
+
+  models     Model3D[]
+  media      SpeciesMedia[]
+  favorites  Favorite[]
+  sightings  Sighting[]
+  auditLogs  AuditLog[]      @relation("ActorLogs")
+  speciesAdded Species[]     @relation("SpeciesAuthor")
+
+  @@index([role])
+  @@index([schoolId])
+}
+
+/// PENDING | APPROVED | REJECTED
+model School {
+  id           String   @id @default(cuid())
+  name         String
+  slug         String   @unique
+  city         String?
+  country      String?
+  website      String?
+  about        String?
+  status       String   @default("PENDING")
+  teacherLimit Int      @default(10)
+  reviewNote   String?
+  reviewedAt   DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  ownerId String @unique
+  owner   User   @relation("SchoolOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+
+  members User[] @relation("SchoolMembers")
+
+  @@index([status])
+}
+
+/// PENDING | APPROVED | REJECTED — mentors apply with no school attached
+model MentorApplication {
+  id         String    @id @default(cuid())
+  userId     String    @unique
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  headline   String    @default("Mentor")
+  bio        String
+  expertise  String // comma-separated tags
+  experience String?
+  website    String?
+  linkedin   String?
+  motivation String?
+  status     String    @default("PENDING")
+  reviewNote String?
+  reviewedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([status])
+}
+
+model MentorProfile {
+  id         String   @id @default(cuid())
+  userId     String   @unique
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  headline   String
+  bio        String
+  expertise  String
+  website    String?
+  linkedin   String?
+  avatarUrl  String?
+  visible    Boolean  @default(true)
+  createdAt  DateTime @default(now())
+}
+
+model Habitat {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  slug        String    @unique
+  description String?
+  climate     String?
+  imageUrl    String?
+  species     Species[]
+}
+
+model Ecosystem {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  slug        String    @unique
+  description String?
+  region      String?
+  species     Species[]
+}
+
+/// The Pokédex entry.
+model Species {
+  id         String @id @default(cuid())
+  dexNumber  Int    @unique
+  slug       String @unique
+  commonName String
+  scientificName String
+
+  // taxonomy
+  kingdom String @default("Animalia")
+  phylum  String?
+  class   String?
+  order   String?
+  family  String?
+
+  // dex badges / classification
+  primaryType   String // Mammal, Bird, Reptile, Amphibian, Fish, Insect, Arachnid, Mollusc
+  secondaryType String?
+  diet          String // Carnivore | Herbivore | Omnivore | Insectivore | Filter feeder
+  /// IUCN: LC NT VU EN CR EW EX DD
+  conservation  String  @default("DD")
+
+  // stat block (0-100 normalised for the dex bars, plus the real figures)
+  statSize      Int @default(50)
+  statWeight    Int @default(50)
+  statSpeed     Int @default(50)
+  statLifespan  Int @default(50)
+  statIntellect Int @default(50)
+  statRarity    Int @default(50)
+
+  lengthCm      Float?
+  weightKg      Float?
+  lifespanYears Float?
+  topSpeedKph   Float?
+
+  summary     String
+  description String?
+  funFact     String?
+  callToAction String?
+
+  /// Legacy/simple path: a bare URL with no credit. Still read if heroMedia is unset.
+  heroImageUrl String?
+  /// The curator's chosen photo, carrying its credit. Preferred over heroImageUrl.
+  heroMediaId  String?       @unique
+  heroMedia    SpeciesMedia? @relation("SpeciesHero", fields: [heroMediaId], references: [id])
+  accentColor  String? // hex, drives the dex card gradient
+
+  habitatId   String?
+  habitat     Habitat?   @relation(fields: [habitatId], references: [id])
+  ecosystemId String?
+  ecosystem   Ecosystem? @relation(fields: [ecosystemId], references: [id])
+
+  authorId String?
+  author   User?   @relation("SpeciesAuthor", fields: [authorId], references: [id])
+
+  published Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  media     SpeciesMedia[] @relation("SpeciesGallery")
+  models    Model3D[]
+  favorites Favorite[]
+  sightings Sighting[]
+
+  /// food-web links hanging off this animal
+  trophicLinks   TrophicLink[] @relation("TrophicOwner")
+  /// links where this animal is the counterpart (so a catalogue member is clickable)
+  trophicRelated TrophicLink[] @relation("TrophicRelated")
+
+  @@index([primaryType])
+  @@index([conservation])
+  @@index([habitatId])
+  @@index([published, dexNumber])
+}
+
+/// IMAGE | VIDEO — status: PENDING | APPROVED | REJECTED
+model SpeciesMedia {
+  id        String   @id @default(cuid())
+  speciesId String
+  species   Species  @relation("SpeciesGallery", fields: [speciesId], references: [id], onDelete: Cascade)
+  kind      String   @default("IMAGE")
+  url       String
+  caption   String?
+  /// Human-readable one-line credit, rendered under the image.
+  credit    String?
+  status    String   @default("PENDING")
+  uploaderId String?
+  uploader   User?   @relation(fields: [uploaderId], references: [id])
+  createdAt DateTime @default(now())
+
+  // --- structured attribution (Commons or manual) ---
+  /// "wikimedia" | "upload"
+  provider         String  @default("upload")
+  creator          String?
+  workTitle        String?
+  /// e.g. "CC BY-SA 4.0", "CC0", "Public domain"
+  licenseName      String?
+  licenseUrl       String?
+  /// the file description page the image came from
+  sourcePage       String?
+  modificationNote String?
+  width            Int?
+  height           Int?
+
+  heroOf Species? @relation("SpeciesHero")
+
+  @@index([speciesId, status])
+}
+
+/// Uploaded 3D asset. format gate: glb | gltf  ("only for supported assets")
+model Model3D {
+  id        String   @id @default(cuid())
+  speciesId String
+  species   Species  @relation(fields: [speciesId], references: [id], onDelete: Cascade)
+  title     String
+  url       String
+  format    String   @default("glb")
+  fileSize  Int      @default(0)
+  polyCount Int?
+  scale     Float    @default(1)
+  credit    String?
+  notes     String?
+  status    String   @default("PENDING")
+  reviewNote String?
+  reviewedAt DateTime?
+  featured  Boolean  @default(false)
+
+  uploaderId String
+  uploader   User   @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([speciesId, status])
+}
+
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  speciesId String
+  species   Species  @relation(fields: [speciesId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, speciesId])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  actor     User?    @relation("ActorLogs", fields: [actorId], references: [id])
+  action    String
+  entity    String
+  entityId  String
+  detail    String?
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId])
+}
+
+
+/// One edge of the food web, always stored from the point of view of a
+/// catalogue animal. The counterpart may or may not be in the catalogue.
+model TrophicLink {
+  id        String  @id @default(cuid())
+  speciesId String
+  species   Species @relation("TrophicOwner", fields: [speciesId], references: [id], onDelete: Cascade)
+
+  /// EATS      — the owner eats taxonName
+  /// EATEN_BY  — taxonName eats the owner
+  direction String
+
+  /// the counterpart taxon as the provider names it
+  taxonName       String
+  taxonCommonName String?
+  /// class/order from the provider's lineage, used for the badge colour
+  taxonGroup      String?
+
+  /// resolved when the counterpart is itself in the catalogue
+  relatedSpeciesId String?
+  relatedSpecies   Species? @relation("TrophicRelated", fields: [relatedSpeciesId], references: [id], onDelete: SetNull)
+
+  /// how many independent studies GloBI has for this interaction
+  sourceCount Int    @default(1)
+  provider    String @default("globi")
+  createdAt   DateTime @default(now())
+
+  @@unique([speciesId, direction, taxonName])
+  @@index([speciesId, direction])
+  @@index([relatedSpeciesId])
+}
+
+
+/// "I saw this one too" — a photo a student or teacher took themselves.
+/// Separate from SpeciesMedia, which is the catalogue's reference imagery.
+model Sighting {
+  id        String  @id @default(cuid())
+  speciesId String
+  species   Species @relation(fields: [speciesId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  imageUrl String
+  /// what the person wants to say about their photo
+  note     String?
+  /// free text, deliberately not coordinates — this is a school project
+  place    String?
+
+  /// PENDING | APPROVED | REJECTED
+  status     String  @default("PENDING")
+  reviewNote String?
+  reviewedAt DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@index([speciesId, status])
+  @@index([userId])
+  @@index([status])
+}
