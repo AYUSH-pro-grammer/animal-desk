@@ -57,6 +57,17 @@ async function applyRemoteImages() {
     select: { id: true, heroMediaId: true, heroMedia: { select: { id: true, url: true } } },
   });
 
+  if (species.length === 0) {
+    // the ids in the map come from the same export the seed was built from,
+    // so a miss here means the database holds different rows than expected
+    const sample = await db.species.findFirst({ select: { id: true, slug: true } });
+    console.log(
+      `  remote images  no match for ${ids.length} ids` +
+        ` — map has ${ids[0]}, database has ${sample?.id} (${sample?.slug})`,
+    );
+    return;
+  }
+
   let updated = 0;
   let created = 0;
 
