@@ -19,6 +19,78 @@ import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { readFile } from "node:fs/promises";
 
+type Resolved = {
+  url: string;
+  creator: string | null;
+  licenseName: string | null;
+  licenseUrl: string | null;
+  sourcePage: string | null;
+  workTitle: string | null;
+};
+
+/**
+ * Points each species at a photograph Wikimedia hosts, rather than a file
+ * this deployment does not have.
+ *
+ * The uploads directory cannot travel to Vercel, so a /api/files URL resolves
+ * to nothing there. Wikimedia serves these images from its own CDN and allows
+ * hotlinking provided the credit goes with them — which it does, because the
+ * licence and creator are stored on the same row and rendered under every
+ * photograph.
+ *
+ * Runs on every build and only touches rows still pointing at local files.
+ */
+async function applyRemoteImages() {
+  let map: Record<string, Resolved>;
+  try {
+    map = JSON.parse(await readFile("prisma/remote-images.json", "utf8"));
+  } catch {
+    console.log("  remote images  none resolved yet, skipping");
+    return;
+  }
+
+  const ids = Object.keys(map);
+  if (ids.length === 0) return;
+
+  const species = await db.species.findMany({
+    where: { id: { in: ids } },
+    select: { id: true, heroMediaId: true, heroMedia: { select: { id: true, url: true } } },
+  });
+
+  let updated = 0;
+  let created = 0;
+
+  for (const s of species) {
+    const remote = map[s.id];
+    // already pointing at the CDN: nothing to do
+    if (s.heroMedia?.url === remote.url) continue;
+
+    const credit = {
+      url: remote.url,
+      provider: "wikimedia",
+      creator: remote.creator,
+      licenseName: remote.licenseName,
+      licenseUrl: remote.licenseUrl,
+      sourcePage: remote.sourcePage,
+      workTitle: remote.workTitle,
+    };
+
+    if (s.heroMedia) {
+      await db.speciesMedia.update({ where: { id: s.heroMedia.id }, data: credit });
+      updated++;
+    } else {
+      const media = await db.speciesMedia.create({
+        data: { ...credit, speciesId: s.id, kind: "PHOTO", status: "APPROVED" },
+        select: { id: true },
+      });
+      await db.species.update({ where: { id: s.id }, data: { heroMediaId: media.id } });
+      created++;
+    }
+  }
+
+  console.log(`  remote images  ${updated} repointed, ${created} added`);
+}
+
 const db = new PrismaClient();
 
 type Row = Record<string, unknown>;
@@ -91,8 +163,9 @@ async function seedAccounts() {
 async function main() {
   const already = await db.species.count();
   if (already > 0) {
-    console.log(`seed: ${already} species already present, nothing to do`);
+    console.log(`seed: ${already} species already present, skipping the catalogue`);
     await seedAccounts();
+    await applyRemoteImages();
     return;
   }
 
@@ -126,6 +199,7 @@ async function main() {
   console.log(`  trophicLink    ${await batch(data.trophicLink, (b) => db.trophicLink.createMany({ data: b as never, ...skip }))}`);
 
   await seedAccounts();
+  await applyRemoteImages();
   console.log("seed: done");
 }
 
