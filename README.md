@@ -440,6 +440,22 @@ two thirds photo coverage — but it also means **the catalogue as loaded is non
 If this ever needs a commercial licence, re-source those images through the Wikimedia Commons
 picker, which only offers CC0, public domain and CC BY.
 
+### Keeping photographs a sane size
+
+The first import pulled iNaturalist originals — some 3840px wide, a few PNGs over 40 MB —
+into pages that display them a few hundred pixels across.
+
+```bash
+npm run images:shrink          # resize anything over 1600px, in place
+npx tsx scripts/shrink-images.ts --dry   # report first, change nothing
+```
+
+On this catalogue that took **643 MB down to 248 MB** across 198 files with no visible
+difference. Each file is resized into a temporary copy, checked that it still decodes and is
+genuinely smaller, and only then moved over the original, so a failure leaves the original
+untouched. Formats are preserved — writing JPEG bytes into a `.png` would make the file route
+serve the wrong content type. Nothing in the database changes.
+
 ## Optional: diet and measurements
 
 Bulk-imported animals record their diet as **"Unknown"** rather than a guess. To fill that
