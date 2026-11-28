@@ -14,7 +14,8 @@
     "foodweb:pull": "tsx scripts/pull-foodweb.ts",
     "import:animals": "tsx scripts/bulk-import.ts",
     "images:backfill": "tsx scripts/backfill-images.ts",
-    "traits:enrich": "tsx scripts/enrich-traits.ts"
+    "traits:enrich": "tsx scripts/enrich-traits.ts",
+    "images:shrink": "tsx scripts/shrink-images.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
